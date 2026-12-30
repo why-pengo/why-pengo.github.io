@@ -1,0 +1,53 @@
+name: CI
+
+# Runs on every PR. deploy.yml calls it too, so a PR and the deploy can't drift into
+# checking different things or using different Node and pnpm versions.
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      upload-pages-artifact:
+        description: Upload dist/ for the Pages deploy
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint, test & build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.0.10
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '22.13'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm type-check
+
+      - name: Test
+        run: pnpm test:run
+
+      - name: Build
+        run: pnpm build
+
+      - name: Upload artifact
+        if: inputs.upload-pages-artifact
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: ./dist
