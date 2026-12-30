@@ -35,7 +35,8 @@ pnpm install --frozen-lockfile && pnpm lint && pnpm type-check && pnpm test:run 
 
 - **Stack**: Astro 5 (static output) + Tailwind CSS v4 (via `@tailwindcss/vite`) + Biome 2 (lint + format) + Vitest 4. Package manager is **pnpm** (activated via `corepack enable pnpm`); lockfile is `pnpm-lock.yaml`.
 - **Build output goes to `dist/`** (`astro build` default). `dist/` and `docs/` are both gitignored — the previous Vite setup committed `docs/`, but Pages now deploys from a CI artifact instead.
-- **Deploy** via `.github/workflows/deploy.yml` on push to `main`: lint → type-check → tests → build → upload `./dist` as Pages artifact → deploy. There is no `develop` branch — PRs target `main` directly.
+- **CI** is `.github/workflows/ci.yml`, on every PR: lint → type-check → tests → build. The Node version is set there, and the pnpm version in `package.json` (`packageManager`).
+- **Deploy** via `.github/workflows/deploy.yml` on push to `main`: it calls `ci.yml`, which also uploads `./dist` as the Pages artifact, then deploys. PRs target `develop`; a release PR from `develop` to `main` publishes the site.
 - **Pages source**: configured to "GitHub Actions" (`build_type: workflow`); the legacy `source.path: /docs` field is ignored.
 - **Routing**: `src/pages/index.astro` is the homepage. Each `.astro` file under `src/pages/` becomes a route.
 - **Components** live in `src/components/`, layouts in `src/layouts/`. Components use scoped `<style>` blocks by default (Astro scopes them via `data-astro-cid-*`).
