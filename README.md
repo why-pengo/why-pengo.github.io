@@ -114,12 +114,8 @@ The site is automatically deployed to GitHub Pages when changes are pushed to th
 
 ### GitHub Actions
 
-The project includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that:
-- Runs tests
-- Performs type checking
-- Lints code
-- Builds the project
-- Deploys to GitHub Pages
+- `.github/workflows/ci.yml` runs on every pull request: lint, type check, tests and build
+- `.github/workflows/deploy.yml` runs on a push to `main`: the same checks, then the deploy to GitHub Pages
 
 ## 📁 Project Structure
 
@@ -127,7 +123,8 @@ The project includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) 
 .
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml         # GitHub Actions deployment workflow
+│       ├── ci.yml             # Checks on every pull request
+│       └── deploy.yml         # The same checks, then the Pages deploy
 ├── src/
 │   ├── test/
 │   │   ├── setup.ts          # Vitest setup
